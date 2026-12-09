@@ -43,7 +43,7 @@
       # inherit an unfree license cleanly.
       pkgsFor = system:
         import nixpkgs {
-          inherit system;
+          localSystem.system = system;
           config.allowUnfree = true;
         };
 
@@ -55,13 +55,15 @@
       # accessible via the `unwrapped` passthru attribute on the result.
       packageFor = system:
         let pkgs = pkgsFor system;
-        in if pkgs.stdenv.isLinux then
+        in if pkgs.stdenv.hostPlatform.isLinux then
           pkgs.callPackage ./package-linux.nix {
-            inherit pkgs system sources;
+            inherit pkgs sources;
+            hostSystem = pkgs.stdenv.hostPlatform.system;
           }
-        else if pkgs.stdenv.isDarwin then
+        else if pkgs.stdenv.hostPlatform.isDarwin then
           pkgs.callPackage ./package-darwin.nix {
-            inherit pkgs system sources;
+            inherit pkgs sources;
+            hostSystem = pkgs.stdenv.hostPlatform.system;
           }
         else
           throw "Unsupported system: ${system}";
@@ -102,7 +104,7 @@
         wechat = prev.callPackage ./package-linux.nix {
           inherit sources;
           pkgs = final;
-          system = final.stdenv.hostPlatform.system;
+          hostSystem = final.stdenv.hostPlatform.system;
         };
       };
 

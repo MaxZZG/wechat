@@ -23,14 +23,16 @@
 #
 # Tested on NixOS unstable (2026-08) for x86_64-linux and aarch64-linux.
 
-{ pkgs, system, sources }:
+{ pkgs, hostSystem, sources }:
 
 let
-  srcInfo = sources.linux.${system} or (throw "Unsupported Linux system: ${system}");
+  srcInfo = sources.linux.${hostSystem} or (throw "Unsupported Linux system: ${hostSystem}");
   version = sources.linux.version;
 
-  # Runtime libraries the WeChat binary links against. This list was derived
-  # by running `ldd opt/wechat/wechat` against the upstream deb.
+  # Runtime libraries WeChat needs inside the FHS sandbox. Initially derived
+  # from `ldd opt/wechat/wechat` on the upstream deb (DT_NEEDED), then extended
+  # with libs discovered via strace/LD_DEBUG for runtime dlopen() calls (e.g.
+  # libwayland-client.so.0), which `ldd` alone does not reveal.
   runtimeDeps = with pkgs; [
     # X11 core
     libX11
@@ -55,14 +57,20 @@ let
     xcbutilwm
     libxcb-cursor
 
-    # Keyboard
+    # Keyboard: xkeyboardconfig provides /usr/share/X11/xkb inside the FHS
+    # sandbox; Qt/xkbcommon otherwise fails to add its default include path.
     libxkbcommon
     libxkbfile
+    xkeyboardconfig
 
     # GL
     libGL
     libglvnd
     mesa
+
+    # Wayland: WeChat dlopen()s libwayland-client.so.0 at startup even when
+    # running on X11; without it the "Wayland stub" init fails.
+    wayland
 
     # GTK / theme
     gtk3
