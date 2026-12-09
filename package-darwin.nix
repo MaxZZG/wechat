@@ -19,7 +19,7 @@
 # Tested on macOS 15 (Sequoia) and NixOS->macOS cross-build (read-only)
 # as of 2026-08-12.
 
-{ pkgs, system, sources }:
+{ pkgs, hostSystem, sources }:
 
 let
   srcInfo = sources.darwin;
@@ -27,7 +27,7 @@ let
 
   # On a real macOS host, hdiutil is the right tool. On Linux we fall
   # back to p7zip which can read the HFS+ payload of a .dmg.
-  isDarwin = pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   unpackDmg = if isDarwin then
     pkgs.writeShellScript "unpack-dmg" ''
       # $1 = dmg path, $2 = dest dir
