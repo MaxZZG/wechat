@@ -23,10 +23,10 @@
 #
 # Tested on NixOS unstable (2026-08) for x86_64-linux and aarch64-linux.
 
-{ pkgs, system, sources }:
+{ pkgs, hostSystem, sources }:
 
 let
-  srcInfo = sources.linux.${system} or (throw "Unsupported Linux system: ${system}");
+  srcInfo = sources.linux.${hostSystem} or (throw "Unsupported Linux system: ${hostSystem}");
   version = sources.linux.version;
 
   # Runtime libraries the WeChat binary links against. This list was derived
